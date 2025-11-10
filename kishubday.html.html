@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday!</title>
+  <style>
+    :root {
+      --accent:#ff6f61;
+      --bg1:#ff9a9e;
+      --bg2:#fad0c4;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      animation: bgShift 12s infinite alternate ease-in-out;
+      overflow: hidden;
+    }
+
+    @keyframes bgShift {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(-12deg); }
+    }
+
+    .stage {
+      height: 100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      position: relative;
+      text-align:center;
+      color:#2b2b2b;
+      padding: 40px 20px;
+      box-sizing: border-box;
+      transition: all 0.8s ease;
+      z-index: 50; /* keep central UI above widgets */
+      pointer-events: auto;
+    }
+
+    /* ensure these UI elements are definitely above any background layers */
+    h1, p, button {
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      position: relative;
+      z-index: 52;
+      pointer-events: auto;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin: 0;
+      text-shadow: 2px 2px 0 rgba(255,255,255,0.6);
+    }
+
+    p {
+      font-size: 1.25rem;
+      margin: 10px 0 0 0;
+    }
+
+    button {
+      margin-top: 20px;
+      background: var(--accent);
+      border: none;
+      color: white;
+      padding: 12px 22px;
+      font-size: 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+      animation: buttonPulse 2.6s infinite;
+      /* make sure button is tappable/clickable above everything */
+      z-index: 100;
+      position: relative;
+    }
+
+    button:hover { transform: scale(1.06); box-shadow: 0 10px 26px rgba(0,0,0,.18); }
+
+    @keyframes buttonPulse {
+      0%,100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.02); }
+    }
+
+    /* widgets layer: visuals only, shouldn't block clicks */
+    .widgets { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+
+    /* 🎈 Balloons (only added after click) */
+    .balloon {
+      position: absolute;
+      bottom: -140px;
+      width: 64px;
+      height: 86px;
+      border-radius: 60% 60% 55% 55%;
+      transform-origin: 50% 90%;
+      box-shadow: inset -6px -8px 18px rgba(0,0,0,0.08);
+      opacity: 0.98;
+      animation: balloonFloat linear forwards;
+      pointer-events: none; /* do not block UI */
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -24px;
+      width: 2px;
+      height: 44px;
+      background: rgba(0,0,0,0.06);
+      transform: translateX(-50%);
+      border-radius: 2px;
+    }
+    @keyframes balloonFloat {
+      0% { transform: translateY(0) rotate(-8deg); opacity: 0; }
+      8% { opacity: 1; }
+      70% { transform: translateY(-80vh) rotate(12deg); opacity: 1; }
+      100% { transform: translateY(-140vh) rotate(-6deg); opacity: 0; }
+    }
+
+    /* 🎂 Big cake reveal (no rotation) */
+    .big-cake {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      transition: all 1s ease-in-out;
+      z-index: 40; /* above confetti/balloons but below stage UI when needed */
+      pointer-events: none;
+    }
+
+    .big-cake.show {
+      width: 420px;
+      height: 420px;
+      opacity: 1;
+      animation: popIn 1s ease forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.28) rotate(-18deg); opacity: 0; }
+      60% { transform: scale(1.12) rotate(6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    /* 🕯️ Candle flicker (kept) */
+    .flame {
+      transform-origin: center;
+      animation: flicker 0.28s infinite alternate;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1) translateY(0); opacity: 0.95; }
+      100% { transform: scale(1.16) translateY(-1.4px); opacity: 0.6; }
+    }
+
+    /* Confetti - persistent floating pieces */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      top: -10px;
+      opacity: 0.95;
+      animation: confettiFall linear infinite;
+      pointer-events: none;
+      z-index: 15; /* behind cake and UI */
+    }
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20vh) rotate(0deg) translateX(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(120vh) rotate(720deg) translateX(40px);
+        opacity: 0;
+      }
+    }
+
+    /* 🕷️ Spidermans */
+    .spiderman {
+      position: fixed;
+      bottom: 0;
+      width: 160px;
+      height: auto;
+      z-index: 60; /* above UI but non-blocking via pointer-events none */
+      pointer-events: none;
+      animation: spideyBounce 2s ease-in-out infinite;
+    }
+    .spidey-left { left: 0; }
+    .spidey-right { right: 0; transform: scaleX(-1); } /* flip horizontally so it "faces" inward */
+
+    @keyframes spideyBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @media (max-width:600px){
+      h1 { font-size: 2.2rem; }
+      p { font-size: 1rem; }
+      .big-cake.show { width: 320px; height: 320px; }
+      .spiderman { width: 120px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <h1>🎉 Happy Birthday, kishu! 🎂</h1>
+    <p>I miss you very much!!!.</p>
+    <p>I love you!!! ❤️</p>
+    <button id="surpriseBtn" onclick="revealCake()">Click for a surprise!</button>
+
+    <div class="widgets" id="widgets"></div>
+
+    <!-- 🎂 Big cake SVG hidden until reveal -->
+    <div class="big-cake" id="bigCake" aria-hidden="true">
+      <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(10,6)">
+          <rect x="6" y="56" width="98" height="36" rx="8" fill="#ffe6d6" stroke="#f0b79a" stroke-width="1.5"/>
+          <rect x="18" y="40" width="74" height="28" rx="6" fill="#ffd7c0" stroke="#f0b79a" stroke-width="1"/>
+          <rect x="10" y="28" width="88" height="20" rx="6" fill="#ffb6a0" stroke="#f08a6a" stroke-width="1"/>
+          <path d="M10 44 Q30 32 50 44 T110 44 L110 28 L10 28 Z" fill="#fff5f3" opacity="0.95"/>
+          <!-- candles -->
+          <g id="candles">
+            <rect x="28" y="12" width="4" height="16" rx="1" fill="#fff" />
+            <rect x="48" y="8" width="4" height="20" rx="1" fill="#fff" />
+            <rect x="68" y="12" width="4" height="16" rx="1" fill="#fff" />
+            <!-- flames -->
+            <g id="flames">
+              <path class="flame" d="M30 10 C31.4 6 34 6 35 10 C34 9 32 11 30 10 Z" fill="#ffdb6b"/>
+              <path class="flame" d="M50 6 C51.4 2 54 2 55 6 C54 5 52 7 50 6 Z" fill="#ffd36b"/>
+              <path class="flame" d="M70 10 C71.4 6 74 6 75 10 C74 9 72 11 70 10 Z" fill="#ffdb6b"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 🕷️ Dancing Spider-Men (left and right) -->
+  <img class="spiderman spidey-left" src="https://media.tenor.com/2roX3uxz_68AAAAM/spiderman-dance.gif" alt="Dancing Spider-Man left">
+  <img class="spiderman spidey-right" src="https://media.tenor.com/2roX3uxz_68AAAAM/spiderman-dance.gif" alt="Dancing Spider-Man right">
+
+  <script>
+    const widgets = document.getElementById('widgets');
+    const stage = document.getElementById('stage');
+    const bigCake = document.getElementById('bigCake');
+    const btn = document.getElementById('surpriseBtn');
+
+    function rand(min, max){ return min + Math.random()*(max-min); }
+
+    // create persistent confetti pieces (they loop with CSS animation)
+    function createPersistentConfetti(total = 80) {
+      for (let i=0;i<total;i++){
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        const size = rand(4, 12);
+        c.style.width = size + 'px';
+        c.style.height = (size * 0.6) + 'px';
+        // scattered start positions (random x, negative y)
+        c.style.left = rand(-5, 105) + 'vw';
+        c.style.top = rand(-40, -2) + 'vh';
+        // color
+        const hue = Math.floor(rand(0, 360));
+        c.style.background = `hsl(${hue}, ${55 + Math.random()*30}%, ${45 + Math.random()*10}%)`;
+        // animation duration random and infinite
+        c.style.animationDuration = (8 + Math.random()*14) + 's';
+        c.style.animationDelay = (Math.random()*-8) + 's'; // negative so some are mid-flight on load
+        widgets.appendChild(c);
+      }
+    }
+
+    // small burst function for extra confetti on reveal (adds temporary burst pieces)
+    function spawnConfettiBurst(count = 100) {
+      for (let i=0; i<count; i++){
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        const size = rand(6, 12);
+        c.style.width = size + 'px';
+        c.style.height = (size*0.6) + 'px';
+        c.style.left = rand(5, 95) + 'vw';
+        c.style.top = rand(-10, 10) + 'vh';
+        const hue = Math.floor(rand(0, 360));
+        c.style.background = `hsl(${hue}, 75%, ${50 + Math.random()*10}%)`;
+        c.style.animationDuration = (3 + Math.random()*2) + 's';
+        widgets.appendChild(c);
+        // remove temporary bursts after they finish
+        setTimeout(()=> { try{ c.remove(); }catch(e){} }, (parseFloat(c.style.animationDuration) + 0.2) * 1000);
+      }
+    }
+
+    // spawn many balloons (only after click)
+    function spawnBalloons(count = 36) {
+      const colors = [
+        'linear-gradient(180deg,#ff8fa3,#ff5c8a)',
+        'linear-gradient(180deg,#ffd36b,#ffb74d)',
+        'linear-gradient(180deg,#a0e7e5,#66d0cc)',
+        'linear-gradient(180deg,#c7b6ff,#9a85ff)',
+        'linear-gradient(180deg,#ffd7c0,#ffb6a0)',
+        'linear-gradient(180deg,#b2f2bb,#78d89a)'
+      ];
+      for (let i=0; i<count; i++){
+        const b = document.createElement('div');
+        b.className = 'balloon';
+        const left = rand(-8, 100);
+        b.style.left = left + 'vw';
+        const w = 46 + Math.random()*66;
+        const h = w * 1.25;
+        b.style.width = w + 'px';
+        b.style.height = h + 'px';
+        b.style.background = colors[i % colors.length];
+        const dur = 12 + Math.random()*16;
+        const delay = Math.random()*1.2;
+        b.style.animationDuration = dur + 's';
+        b.style.animationDelay = delay + 's';
+        b.style.opacity = 0.96;
+        b.style.transform = `translateY(0) rotate(${rand(-10,10)}deg)`;
+        widgets.appendChild(b);
+        setTimeout(()=> { if (b.parentNode) b.parentNode.removeChild(b); }, (dur + delay + 1) * 1000);
+      }
+    }
+
+    function revealCake(){
+      // prevent double-click spam
+      btn.disabled = true;
+      btn.style.cursor = 'default';
+
+      // fade out text and button
+      stage.querySelectorAll('h1, p, button').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-20px)';
+      });
+
+      // show cake after short delay
+      setTimeout(()=>{
+        bigCake.classList.add('show');
+
+        // spawn lots of balloons behind the cake
+        spawnBalloons(40);
+
+        // confetti burst on reveal (temporary extra pieces)
+        spawnConfettiBurst(120);
+      }, 600);
+
+      alert("Wishing you love🥳🎁");
+    }
+
+    // create persistent confetti on load
+    window.addEventListener('load', ()=> {
+      createPersistentConfetti(80); // increase/decrease to taste
+      // small initial temporary burst to celebrate load
+      spawnConfettiBurst(24);
+    });
+
+  </script>
+</body>
+</html>
